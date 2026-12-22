@@ -1,5 +1,4 @@
-#ifndef _INA231_h
-#define _INA231_h
+#pragma once
 #include <Arduino.h>
 #include <Wire.h>
 
@@ -14,7 +13,7 @@
 
 Методы:
     bool begin();                        // Инициализация (возвращает false при ошибке)
-    bool begin(SCL, SDA);               // Для ESP8266/ESP32
+    bool begin(SDA, SCL);               // Для ESP8266/ESP32
     void powerDown(bool state);         // Режим энергосбережения (true - включен)
     void setAveraging(avg);             // Установка усреднения (INA231_AVG_X1...X1024)
     void setSampleTime(ch, time);       // Время выборки (INA231_VBUS/INA231_VSHUNT)
@@ -51,7 +50,7 @@
 #define INA231_AVG_X4     0b001
 #define INA231_AVG_X16    0b010
 #define INA231_AVG_X64    0b011
-#define INA231_AVG_X128   0b004
+#define INA231_AVG_X128   0b100
 #define INA231_AVG_X256   0b101
 #define INA231_AVG_X512   0b110
 #define INA231_AVG_X1024  0b111
@@ -76,9 +75,9 @@ public:
         : _r_shunt(0.1f), _i_max(0.8f), _iic_address(address), _variant(INA231_VARIANT_A) {}
 
     // Инициализация
-    bool begin(int sda = 0, int scl = 0) {
+    bool begin(int sda = -1, int scl = -1) {
 #if defined(ESP32) || defined(ESP8266)
-        if (sda || scl) Wire.begin(sda, scl);
+        if (sda >= 0 && scl >= 0) Wire.begin(sda, scl);
         else Wire.begin();
 #else
         Wire.begin();
@@ -188,4 +187,3 @@ private:
         setCalibration(_cal_value);
     }
 };
-#endif
